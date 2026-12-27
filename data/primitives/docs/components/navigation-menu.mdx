@@ -113,6 +113,19 @@ export default () => (
 				"用户进入另一个触发器而不产生延迟的时间。",
 		},
 		{
+			name: "activationMode",
+			required: false,
+			type: '"automatic" | "manual"',
+			typeSimple: "enum",
+			default: '"automatic"',
+			description: (
+				<span>
+					设为 <Code>"automatic"</Code> 时，悬停或聚焦触发器会打开对应菜单项，移开后短暂延迟再关闭。
+					设为 <Code>"manual"</Code> 时，点击触发器才会打开菜单项。
+				</span>
+			),
+		},
+		{
 			name: "dir",
 			required: false,
 			type: '"ltr" | "rtl"',
@@ -172,6 +185,30 @@ export default () => (
 			type: "(value: string) => void",
 			typeSimple: "function",
 			description: "当值更改时调用的事件处理程序。",
+		},
+		{
+			name: "activationMode",
+			required: false,
+			type: '"automatic" | "manual"',
+			typeSimple: "enum",
+			description: (
+				<span>
+					设为 <Code>"automatic"</Code> 时，悬停或聚焦触发器会打开对应菜单项。
+					设为 <Code>"manual"</Code> 时，点击触发器才会打开菜单项。省略时继承父级 <Code>NavigationMenu.Root</Code> 的设置。
+				</span>
+			),
+		},
+		{
+			name: "disableToggle",
+			required: false,
+			type: "boolean",
+			default: "true",
+			description: (
+				<span>
+					设为 <Code>true</Code> 时，点击已打开的子菜单项的触发器会保持其打开。
+					设为 <Code>false</Code> 时，再次点击会关闭菜单项。
+				</span>
+			),
 		},
 		{
 			name: "orientation",
@@ -570,6 +607,25 @@ export default () => (
 		<NavigationMenu.Item>
 			<NavigationMenu.Trigger>项目二</NavigationMenu.Trigger>
 			<NavigationMenu.Content>项目二内容</NavigationMenu.Content>
+		</NavigationMenu.Item>
+	</NavigationMenu.List>
+</NavigationMenu.Root>
+```
+
+### 点击打开
+
+默认情况下，悬停或聚焦触发器会打开菜单项。将 `activationMode` 设为 `"manual"`，即可通过点击触发器打开或关闭菜单项。子菜单会继承该值，也可自行设置。
+
+```jsx line=1
+<NavigationMenu.Root __activationMode__="manual">
+	<NavigationMenu.List>
+		<NavigationMenu.Item>
+			<NavigationMenu.Trigger>第一项</NavigationMenu.Trigger>
+			<NavigationMenu.Content>第一项的内容</NavigationMenu.Content>
+		</NavigationMenu.Item>
+		<NavigationMenu.Item>
+			<NavigationMenu.Trigger>第二项</NavigationMenu.Trigger>
+			<NavigationMenu.Content>第二项的内容</NavigationMenu.Content>
 		</NavigationMenu.Item>
 	</NavigationMenu.List>
 </NavigationMenu.Root>

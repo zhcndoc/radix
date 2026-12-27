@@ -392,6 +392,17 @@ export default () => (
 			),
 		},
 		{
+			name: "collisionStrategy",
+			type: '"flip" | "shift"',
+			typeSimple: "enum",
+			default: '"flip"',
+			description: (
+				<span>
+					启用 <Code>avoidCollisions</Code> 时，内容在 <Code>side</Code> 方向上避开碰撞的方式。<Code>"flip"</Code> 会将内容翻转到锚点的另一侧。<Code>"shift"</Code> 会将内容留在首选一侧并移入可见区域，因而可能与锚点重叠。
+				</span>
+			),
+		},
+		{
 			name: "collisionBoundary",
 			type: "Element | null | Array<Element | null>",
 			typeSimple: "Boundary",
@@ -1111,6 +1122,17 @@ export default () => (
 			description: (
 				<span>
 					当 <Code>true</Code> 时，覆盖 <Code>side</Code> 和 <Code>align</Code> 偏好，以防止与边界边缘发生碰撞。
+				</span>
+			),
+		},
+		{
+			name: "collisionStrategy",
+			type: '"flip" | "shift"',
+			typeSimple: "enum",
+			default: '"flip"',
+			description: (
+				<span>
+					启用 <Code>avoidCollisions</Code> 时，内容在 <Code>side</Code> 方向上避开碰撞的方式。<Code>"flip"</Code> 会将内容翻转到锚点的另一侧。<Code>"shift"</Code> 会将内容留在首选一侧并移入可见区域，因而可能与锚点重叠。
 				</span>
 			),
 		},

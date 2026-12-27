@@ -1,0 +1,74 @@
+---
+metaTitle: 可关闭层 Dismissable Layer
+metaDescription: 控制模态层打开时注入 DOM 的外部元素的行为。
+name: dismissable-layer
+---
+
+# 可关闭层 Dismissable Layer
+
+<Description>
+	控制模态层打开时注入 DOM 的外部元素的行为。
+</Description>
+
+<Highlights
+	features={[
+		"调整模态层打开期间添加到 DOM 的元素的行为。",
+	]}
+/>
+
+这是一个不稳定 API，用于处理较复杂的互操作场景。导入时需使用 `unstable_` 前缀。这个 API 可能在次版本之间调整。
+
+## 结构
+
+导入组件。
+
+```jsx
+import { unstable_DismissableLayer as DismissableLayer } from "radix-ui";
+
+export default () => <DismissableLayer.Provider />;
+```
+
+## API 参考
+
+### Provider
+
+包裹应用，以控制 `Dialog` 或 `Popover` 等层打开时注入 DOM 的元素如何处理。
+
+<PropsTable
+	data={[
+		{
+			name: "onInertElementsAdded",
+			required: false,
+			type: "(nodes: Set<Element>) => void",
+			typeSimple: "function",
+			description: (
+				<span>
+					回调会收到一个元素集合，包含追加到 DOM 后被模态层禁用交互的元素。可用它重新启用指定元素的指针交互、将元素移到前景，或按需进行其他处理。只会调用最上层模态层的回调。
+				</span>
+			),
+		},
+	]}
+/>
+
+## 示例
+
+使用 `Provider` 包裹应用，以恢复第三方覆盖层的指针交互。
+
+```jsx
+import { unstable_DismissableLayer as DismissableLayer } from "radix-ui";
+
+export default () => (
+	<DismissableLayer.Provider
+		onInertElementsAdded={(nodes) => {
+			for (const node of nodes) {
+				// 为指定的注入元素重新启用指针交互
+				if (node.classList.contains("charting-drag-cover")) {
+					node.style.pointerEvents = "auto";
+				}
+			}
+		}}
+	>
+		{/* 应用内容 */}
+	</DismissableLayer.Provider>
+);
+```

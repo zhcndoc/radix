@@ -1,0 +1,50 @@
+{
+	admin off
+}
+
+:8080 {
+	root * /usr/share/caddy
+	encode zstd gzip
+
+	route {
+		@private path /_headers /_redirects
+		respond @private 404
+		import /etc/caddy/redirects.caddy
+
+		@trailingSlash path_regexp trailing ^(.+?)/+$
+		redir @trailingSlash {re.trailing.1}{http.request.uri.prefixed_query} 308
+
+		@legacyMarkdown path_regexp legacyMarkdown ^/api/markdown/(.+)$
+		rewrite @legacyMarkdown /{re.legacyMarkdown.1}.md
+
+		@docs {
+			path /primitives/docs/* /themes/docs/* /colors/docs/* /blog/*
+			not path_regexp \.[^/]+$
+		}
+		header @docs +Vary Accept
+
+		@markdown {
+			path /primitives/docs/* /themes/docs/* /colors/docs/* /blog/*
+			method GET HEAD
+			header_regexp Accept text/(x-)?markdown
+			file {path}.md
+		}
+		rewrite @markdown {path}.md
+
+		static_rules * /usr/share/caddy
+		@document file {path}.html {path} {path}/index.html
+		handle @document {
+			rewrite * {http.matchers.file.relative}
+			file_server
+		}
+
+		handle {
+			rewrite * /404.html
+			request_header -Range
+			request_header -If-Range
+			file_server {
+				status 404
+			}
+		}
+	}
+}

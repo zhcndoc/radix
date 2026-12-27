@@ -176,6 +176,36 @@ export default () => (
 			),
 		},
 		{
+			name: "preserveThumbOrder",
+			required: false,
+			type: "boolean",
+			default: "false",
+			description: (
+				<span>
+					设为 <Code>true</Code> 时，滑块无法相互越过。拖动滑块到相邻滑块处时，滑块会受相邻值的限制，顺序保持不变。
+				</span>
+			),
+		},
+		{
+			name: "thumbAlignment",
+			required: false,
+			type: '"edge-proportional" | "edge" | "center"',
+			typeSimple: "enum",
+			default: '"edge-proportional"',
+			description: (
+				<span>
+					滑块达到最小值或最大值时与滑轨端点的对齐方式。
+					<br />
+					<br />
+					<Code>"edge-proportional"</Code> 让滑块在滑轨两端停止。值与指针在滑轨上的位置成比例，因此拖动时滑块移动的距离略小于指针。
+					<br />
+					<Code>"edge"</Code> 让滑块在滑轨两端停止。拖动时，滑块被按住的位置会继续跟随指针。
+					<br />
+					<Code>"center"</Code> 将滑块中心对齐滑轨端点，因此滑块可伸出滑轨。
+				</span>
+			),
+		},
+		{
 			name: "form",
 			required: false,
 			type: "string",
@@ -252,6 +282,16 @@ export default () => (
 					<br />
 					请阅读我们的 <a href="../guides/composition">组合</a> 指南以获取更多详情。
 				</>
+			),
+		},
+		{
+			name: "origin",
+			required: false,
+			type: "number",
+			description: (
+				<span>
+					仅有一个滑块时，填充范围的起始值，默认为滑轨的 <Code>min</Code>。有多个滑块时忽略此属性。
+				</span>
 			),
 		},
 	]}
@@ -417,6 +457,41 @@ export default () => (
 			<Slider.Range />
 		</Slider.Track>
 		<Slider.Thumb />
+		<Slider.Thumb />
+	</Slider.Root>
+);
+```
+
+### 保持滑块顺序
+
+默认情况下，将滑块拖过相邻滑块会交换两者的位置。启用 `preserveThumbOrder` 后，每个滑块最多只能拖到相邻滑块的值。
+
+```jsx line=4
+import { Slider } from "radix-ui";
+
+export default () => (
+	<Slider.Root defaultValue={[25, 75]} __preserveThumbOrder__>
+		<Slider.Track>
+			<Slider.Range />
+		</Slider.Track>
+		<Slider.Thumb />
+		<Slider.Thumb />
+	</Slider.Root>
+);
+```
+
+### 从自定义起点填充
+
+通过设置 `Slider.Range` 的 `origin` 属性，可指定填充的起点，默认从 `min` 开始。这适用于以 `0` 等值为中心的滑轨。
+
+```jsx line=6
+import { Slider } from "radix-ui";
+
+export default () => (
+	<Slider.Root defaultValue={[25]} min={-100} max={100}>
+		<Slider.Track>
+			<Slider.Range __origin__={0} />
+		</Slider.Track>
 		<Slider.Thumb />
 	</Slider.Root>
 );

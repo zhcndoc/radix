@@ -1,31 +1,21 @@
-FROM node:24-bookworm AS builder
+FROM node:26-bookworm AS builder
 
 WORKDIR /app
 
-ENV CI=true
+ENV CI=true \
+    RADIX_SITE_URL=https://radix.zhcndoc.com
 
-RUN corepack enable pnpm
+RUN npm install --global pnpm@10.2.0
 
 COPY . .
 
 RUN pnpm install --frozen-lockfile
 
-RUN pnpm run build
+RUN pnpm run build \
+    && node scripts/build-container-redirects.mjs > /app/redirects.caddy
 
-FROM node:24-bookworm-slim
+FROM ikxin/caddy:latest
 
-WORKDIR /app
-
-ENV NODE_ENV=production \
-    HOSTNAME=0.0.0.0 \
-    PORT=8080
-
-COPY --from=builder /app/.next/standalone ./
-
-COPY --from=builder /app/.next/static ./.next/static
-
-COPY --from=builder /app/public ./public
-
-EXPOSE 8080
-
-CMD ["node", "server.js"]
+COPY --from=builder /app/out /usr/share/caddy
+COPY --from=builder /app/redirects.caddy /etc/caddy/redirects.caddy
+COPY Caddyfile /etc/caddy/Caddyfile

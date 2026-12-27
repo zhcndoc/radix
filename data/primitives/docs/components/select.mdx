@@ -412,6 +412,18 @@ export default () => (
 			),
 		},
 		{
+			name: "collisionStrategy",
+			type: '"flip" | "shift"',
+			typeSimple: "enum",
+			default: '"flip"',
+			description: (
+				<span>
+					启用 <Code>avoidCollisions</Code> 时，内容在 <Code>side</Code> 方向上避开碰撞的方式。<Code>"flip"</Code> 会将内容翻转到锚点的另一侧。<Code>"shift"</Code> 会将内容留在首选一侧并移入可见区域，因而可能与锚点重叠。
+					仅在 <Code>position</Code> 设为 <Code>popper</Code> 时可用。
+				</span>
+			),
+		},
+		{
 			name: "collisionBoundary",
 			type: "Element | null | Array<Element | null>",
 			typeSimple: "Boundary",
@@ -579,7 +591,7 @@ export default () => (
 			type: "string",
 			description: (
 				<span>
-					以数据形式提供的值，当与 <Code>name</Code> 一起提交时。
+					与 <Code>name</Code> 一同提交的值。使用空字符串创建可清空当前选择的选项，选中后将再次显示占位符。
 				</span>
 			),
 		},

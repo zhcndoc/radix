@@ -37,6 +37,32 @@ import { Portal } from "radix-ui";
 export default () => <Portal.Root>内容</Portal.Root>;
 ```
 
+## 设置默认容器
+
+使用 `Portal.Provider` 为其中的所有 Portal 设置默认容器，包括 `Dialog.Portal` 等其他基础组件的 `Portal` 部件。这适用于应用在 Shadow Root 中渲染或所有 Portal 内容需要共用一个容器的情况。
+
+```jsx line=5,8,16
+import * as React from "react";
+import { Dialog, Portal } from "radix-ui";
+
+export default () => {
+	const [container, setContainer] = React.useState(null);
+	return (
+		<div>
+			<Portal.Provider __container__={container}>
+				<Dialog.Root>
+					<Dialog.Trigger />
+					<Dialog.Portal>…</Dialog.Portal>
+				</Dialog.Root>
+			</Portal.Provider>
+
+			{/* Portal 内容将在这里渲染 */}
+			<div ref={__setContainer__} />
+		</div>
+	);
+};
+```
+
 ## API 参考
 
 ### 根节点
@@ -64,6 +90,26 @@ export default () => <Portal.Root>内容</Portal.Root>;
 			type: "HTMLElement",
 			description:
 				"一个可选的不同容器，传送的内容将被附加到该容器中。",
+		},
+	]}
+/>
+
+### Provider
+
+为内部的 Portal 设置默认容器。Portal 自己的 `container` 属性优先。
+
+<PropsTable
+	data={[
+		{
+			name: "container",
+			required: true,
+			type: "Element | DocumentFragment | null | undefined",
+			typeSimple: "Element | DocumentFragment | null",
+			description: (
+				<span>
+					Portal 内容的默认挂载容器。值为 <Code>null</Code> 或 <Code>undefined</Code> 时，使用 <Code>document.body</Code>。
+				</span>
+			),
 		},
 	]}
 />

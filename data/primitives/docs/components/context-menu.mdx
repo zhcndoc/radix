@@ -287,6 +287,34 @@ export default () => (
 			),
 		},
 		{
+			name: "side",
+			type: '"top" | "right" | "bottom" | "left"',
+			typeSimple: "enum",
+			default: '"right"',
+			description: (
+				<span>
+					菜单打开时相对于指针的首选显示方向。启用 <Code>avoidCollisions</Code> 时，发生碰撞会翻转方向。
+				</span>
+			),
+		},
+		{
+			name: "sideOffset",
+			type: "number",
+			default: "2",
+			description: <span>距指针的距离，单位为像素。</span>,
+		},
+		{
+			name: "align",
+			type: '"start" | "center" | "end"',
+			typeSimple: "enum",
+			default: '"start"',
+			description: (
+				<span>
+					相对于指针的首选对齐方式，发生碰撞时可能会改变。
+				</span>
+			),
+		},
+		{
 			name: "alignOffset",
 			type: "number",
 			default: "0",
@@ -301,6 +329,17 @@ export default () => (
 			description: (
 				<span>
 					当 <Code>true</Code> 时，覆盖 <Code>side</Code> 和 <Code>align</Code> 偏好，以防止与边界边缘发生碰撞。
+				</span>
+			),
+		},
+		{
+			name: "collisionStrategy",
+			type: '"flip" | "shift"',
+			typeSimple: "enum",
+			default: '"flip"',
+			description: (
+				<span>
+					启用 <Code>avoidCollisions</Code> 时，内容在 <Code>side</Code> 方向上避开碰撞的方式。<Code>"flip"</Code> 会将内容翻转到锚点的另一侧。<Code>"shift"</Code> 会将内容留在首选一侧并移入可见区域，因而可能与锚点重叠。
 				</span>
 			),
 		},
@@ -1015,6 +1054,17 @@ export default () => (
 			description: (
 				<span>
 					当 <Code>true</Code> 时，覆盖 <Code>side</Code> 和 <Code>align</Code> 偏好，以防止与边界边缘发生碰撞。
+				</span>
+			),
+		},
+		{
+			name: "collisionStrategy",
+			type: '"flip" | "shift"',
+			typeSimple: "enum",
+			default: '"flip"',
+			description: (
+				<span>
+					启用 <Code>avoidCollisions</Code> 时，内容在 <Code>side</Code> 方向上避开碰撞的方式。<Code>"flip"</Code> 会将内容翻转到锚点的另一侧。<Code>"shift"</Code> 会将内容留在首选一侧并移入可见区域，因而可能与锚点重叠。
 				</span>
 			),
 		},

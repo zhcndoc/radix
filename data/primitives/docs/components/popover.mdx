@@ -41,6 +41,8 @@ export default () => (
 		<Popover.Anchor />
 		<Popover.Portal>
 			<Popover.Content>
+				<Popover.Title />
+				<Popover.Description />
 				<Popover.Close />
 				<Popover.Arrow />
 			</Popover.Content>
@@ -199,6 +201,18 @@ export default () => (
 			),
 		},
 		{
+			name: "loopFocus",
+			required: false,
+			type: "boolean",
+			default: "true",
+			description: (
+				<span>
+					控制在非模态弹出框首尾按 Tab 或 Shift+Tab 时的焦点行为。设为 <Code>true</Code> 时，焦点在弹出框内循环。
+					设为 <Code>false</Code> 时，焦点移出弹出框，顺序相当于弹出框紧跟在触发器之后。
+				</span>
+			),
+		},
+		{
 			name: "onOpenAutoFocus",
 			type: "(event: Event) => void",
 			typeSimple: "function",
@@ -312,6 +326,17 @@ export default () => (
 			description: (
 				<span>
 					当 <Code>true</Code> 时，覆盖 <Code>side</Code> 和 <Code>align</Code> 偏好以防止与边界边缘发生碰撞。
+				</span>
+			),
+		},
+		{
+			name: "collisionStrategy",
+			type: '"flip" | "shift"',
+			typeSimple: "enum",
+			default: '"flip"',
+			description: (
+				<span>
+					启用 <Code>avoidCollisions</Code> 时，内容在 <Code>side</Code> 方向上避开碰撞的方式。<Code>"flip"</Code> 会将内容翻转到锚点的另一侧。<Code>"shift"</Code> 会将内容留在首选一侧并移入可见区域，因而可能与锚点重叠。
 				</span>
 			),
 		},
@@ -474,6 +499,52 @@ export default () => (
 					<br />
 					<br />
 					查阅我们的 <a href="../guides/composition">组合</a> 指南以获取更多细节。
+				</>
+			),
+		},
+	]}
+/>
+
+### Title
+
+可选的弹出框无障碍标题。渲染时会通过 `aria-labelledby` 为 `Popover.Content` 提供名称。
+
+<PropsTable
+	data={[
+		{
+			name: "asChild",
+			required: false,
+			type: "boolean",
+			default: "false",
+			description: (
+				<>
+					使用传入的子元素取代默认渲染的元素，并合并两者的属性和行为。
+					<br />
+					<br />
+					详情请参阅 <a href="../guides/composition">组合</a> 指南。
+				</>
+			),
+		},
+	]}
+/>
+
+### Description
+
+可选的弹出框无障碍说明。渲染时会通过 `aria-describedby` 为 `Popover.Content` 提供说明。
+
+<PropsTable
+	data={[
+		{
+			name: "asChild",
+			required: false,
+			type: "boolean",
+			default: "false",
+			description: (
+				<>
+					使用传入的子元素取代默认渲染的元素，并合并两者的属性和行为。
+					<br />
+					<br />
+					详情请参阅 <a href="../guides/composition">组合</a> 指南。
 				</>
 			),
 		},

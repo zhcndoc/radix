@@ -34,7 +34,9 @@ import { ScrollArea } from "radix-ui";
 
 export default () => (
 	<ScrollArea.Root>
-		<ScrollArea.Viewport />
+		<ScrollArea.Viewport disableImplicitContentElement>
+			<ScrollArea.Content />
+		</ScrollArea.Viewport>
 		<ScrollArea.Scrollbar orientation="horizontal">
 			<ScrollArea.Thumb />
 		</ScrollArea.Scrollbar>
@@ -126,6 +128,42 @@ export default () => (
 ### 视口
 
 滚动区域的视口区域。
+
+<PropsTable
+	data={[
+		{
+			name: "asChild",
+			required: false,
+			type: "boolean",
+			default: "false",
+			description: (
+				<>
+					使用传入的子元素取代默认渲染的元素，并合并两者的属性和行为。
+					<br />
+					<br />
+					详情请参阅 <a href="../guides/composition">组合</a> 指南。
+				</>
+			),
+		},
+		{
+			name: "disableImplicitContentElement",
+			required: false,
+			type: "boolean",
+			default: "false",
+			description: (
+				<span>
+					设为 <Code>true</Code> 时，视口不再为内容渲染包裹元素，需将 <Code>ScrollArea.Content</Code> 渲染为视口的直接子元素。
+				</span>
+			),
+		},
+	]}
+/>
+
+### Content
+
+包裹可滚动内容，以便测量其大小。它必须是 `ScrollArea.Viewport` 的直接子元素，且视口需设置 `disableImplicitContentElement`。
+
+> **注意：**视口默认渲染此元素。下个主版本将取消这个行为，建议现在就显式渲染 `ScrollArea.Content`，以便后续升级。
 
 <PropsTable
 	data={[

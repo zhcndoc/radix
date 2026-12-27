@@ -101,6 +101,11 @@ export const primitivesRoutes = [
 				title: "方向提供者 Direction Provider",
 				slug: "primitives/docs/utilities/direction-provider",
 			},
+			{
+				title: "可关闭层 Dismissable Layer",
+				slug: "primitives/docs/utilities/dismissable-layer",
+				preview: true,
+			},
 			{ title: "传送门 Portal", slug: "primitives/docs/utilities/portal" },
 			{ title: "插槽 Slot", slug: "primitives/docs/utilities/slot" },
 			{

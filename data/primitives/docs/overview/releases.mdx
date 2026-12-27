@@ -7,6 +7,396 @@ metaDescription: Radix Primitives 发布及其变更日志。
 
 <Description>Radix Primitives 发布及其变更日志。</Description>
 
+## 2026 年 12 月 25 日 🎄
+
+### 折叠面板 Collapsible
+
+- 修复 `Collapsible` 和 `Accordion` 的内容经 `<Activity>` 隐藏后再次显示时重新播放展开动画的问题。
+
+### 上下文菜单 Context Menu
+
+- 修复打开 `ContextMenu` 并选择菜单项时，页面上已选中的文字被清除的问题。
+
+### 对话框 Dialog
+
+- 修复模态 `Dialog` 已关闭、内容仍被强制挂载时，对话框外的内容仍对辅助技术隐藏的问题。
+
+### 可关闭层 Dismissable Layer
+
+- 新增带有 `onInertElementsAdded` 回调的 [`unstable_DismissableLayer.Provider`](../utilities/dismissable-layer#provider)。通过它可以调整模态层打开期间向 DOM 追加的外部元素的行为。这主要用于兼容会向 DOM 注入元素的第三方库。
+- 修复外部触摸被取消后，焦点移到层外时无法关闭该层的问题。
+- 修复点击外部时无法关闭渲染到其他窗口（例如由 `window.open` 打开的弹窗）文档中的层的问题。
+- 修复最上层 `DismissableLayer` 在最后一次渲染后才注册时，按 Escape 键无效的问题。
+
+### 焦点作用域 Focus Scope
+
+- 新增 `useFocusScopeTabBoundary` Hook，供外层焦点作用域暂停时仍需移动焦点的嵌套层使用。
+- 修复 `FocusScope` 被 Suspense 隐藏后重新显示时丢失原有堆叠顺序的问题。此前底层对话框可能因此从新打开的模态层夺回焦点。
+- 修复在开放的 Shadow Root 内渲染 `FocusScope` 时的自动聚焦、焦点限制、Tab 循环和焦点还原问题。
+- 修复在 `FocusScope` 内按 Tab 或 Shift+Tab 循环切换焦点时，目标元素没有滚动到可见区域的问题。
+- 修复原生单选按钮组的 `Tab` 键行为，整个组现在只占一个 Tab 停靠点。此前，焦点位于 `Dialog` 等循环焦点作用域边缘的单选组中时，按 `Tab` 可能离开该作用域。焦点作用域挂载时也会聚焦已选中的单选项。
+
+### 表单 Form
+
+- 修复 `Form` 的自定义校验器返回在另一个窗口中创建的 Promise 时总是判为匹配的问题。
+- 修复 `Form` 渲染到另一窗口的文档中时，首个无效的表单控件未获得焦点的问题。
+- 修复字段失焦前被改回初始值时，`Form` 的校验消息未恢复的问题。
+- 修复过期的异步 `Form` 自定义校验结果覆盖较新的结果，或在控件修改、卸载或表单重置后重新显示错误的问题。
+
+### 悬停卡片 Hover Card
+
+- 修复 `HoverCard` 触发器短时间内收到多个事件后，组件卸载时仍留有打开或关闭计时器的问题。
+
+### 菜单 Menu
+
+- 修复子菜单触发器卸载时未清除等待中的指针宽限计时器的问题。
+
+### 导航菜单 Navigation Menu
+
+- 修复 `NavigationMenu` 菜单项打开但内容没有可聚焦元素时，触发器后添加了一个不可见且标记为 `aria-hidden` 的 Tab 停靠点的问题。
+- 修复相邻菜单项尺寸变化后，`NavigationMenu.Indicator` 与活动触发器错位的问题。
+- 修复可滚动的导航菜单列表或容器滚动时，`NavigationMenu.Indicator` 未更新位置的问题。
+
+### 一次性密码字段 One-Time Password Field
+
+- **破坏性变更：**`OneTimePasswordField.Root` 现在会将 `autoFocus` 转发给自身渲染的元素。如果要自动聚焦字段，请将 `autoFocus` 传给第一个 `OneTimePasswordField.Input`。此前 `autoFocus` 虽然记录在 `Root` 的 API 中，但未传给实际渲染的输入元素，因此不生效。
+
+```tsx
+<OneTimePasswordField.Root>
+	<OneTimePasswordField.Input autoFocus />
+	<OneTimePasswordField.Input />
+	<OneTimePasswordField.Input />
+</OneTimePasswordField.Root>
+```
+
+- 为 `OneTimePasswordField` 的各个部件添加了数据属性。可以在 DOM 中使用 `data-radix-one-time-password-field-<root | input | hidden-input>` 定位对应的元素。`data-radix-otp-input` 已弃用，将在下个主版本移除，请改用 `data-radix-one-time-password-field-input`。
+- 与原生输入框一致，表单重置时 `OneTimePasswordField` 现在会恢复到当前的 `defaultValue`。受控字段会恢复为首次渲染时的值。
+
+### 密码显示切换字段 Password Toggle Field
+
+- 修复多个 `PasswordToggleField` 实例共享内部焦点状态的问题。
+
+### 弹出框 Popover
+
+- 为 `loopFocus` 新增 `Popover.Content` 属性，用于控制在非模态弹出框的首尾按 Tab 或 Shift+Tab 时焦点如何移动。
+  - `loopFocus={true}`（默认值）：焦点在弹出框内循环。
+  - `loopFocus={false}`：焦点会离开弹出框，顺序相当于弹出框紧跟在触发器之后。
+    - 从触发器按 Tab，焦点进入已打开的弹出框。
+    - 从最后一个控件按 Tab，焦点移到触发器之后的下一个元素。
+    - 从第一个控件按 Shift+Tab，焦点回到触发器。
+- 修复 `Popover` 在退出动画过程中重新打开并再次关闭后，未将焦点还给触发器的问题。
+
+### 定位层 Popper
+
+- 修复使用 Popper 但未渲染箭头时，变换原点未计入为避开碰撞而产生的偏移，导致依赖变换原点的动画与对齐点分离的问题。
+
+### 单选组 Radio Group
+
+- 修复快速松开方向键时，`RadioGroup` 中刚获得焦点的菜单项可能仍未选中的问题。
+
+### 选择器 Select
+
+- 修复按菜单项对齐的 `Select.Content` 渲染到另一窗口的文档中时，未计入 Shadow Root 外部 CSS 缩放的问题。
+- 修复 `Select` 在焦点转移到内容元素前就将活动触发器移出无障碍树的问题。
+- 修复使用滚动按钮从列表任一端反向滚动时，`Select` 丢失滚动位置的问题。
+- 修复页面通过 CSS 缩放后，按菜单项对齐的 `Select.Content` 与触发器错位的问题。
+
+### 滑轨 Slider
+
+- 修复 `Slider` 当前值的小数位数多于 `min` 和 `step` 时，按方向键会跳过下一步的问题。
+
+### 标签页 Tabs
+
+- 修复点击标签页后按 Tab 返回列表时，焦点落到 `Tabs.List` 而非当前标签页，以及点击非活动标签页时 `onValueChange` 被调用两次的问题。
+- 修复用鼠标点击 `Tabs.Trigger` 时匹配 `:focus-visible` 并错误显示键盘焦点环的问题。
+
+### 提示 Toast
+
+- 修复失去指针捕获后，`Toast` 停在滑动中途的问题。
+- 修复视口被悬停或聚焦时关闭最后一条提示，导致后续提示无法自动关闭的问题。
+
+### 工具提示 Tooltip
+
+- 修复 `Tooltip.Provider` 卸载后跳过延迟的计时器仍在运行的问题。
+- 修复在另一窗口的文档中滚动触发器时，工具提示未关闭的问题。
+- 修复指针交互后，脚本聚焦工具提示的触发器时工具提示自行打开的问题。
+- 修复聚焦视口之外的触发器引发页面滚动时，工具提示被关闭的问题。
+- 修复指针位于触发器上而浏览器窗口失焦后，工具提示仍保持打开的问题。
+- 修复触发器已有焦点时，切回浏览器标签页会打开工具提示的问题。
+
+### 其他改动
+
+- 修复 `Checkbox`、`OneTimePasswordField`、`RadioGroup`、`Select`、`Slider` 和 `Switch` 位于禁用的 `fieldset` 内时没有一同禁用的问题。
+- 修复 `RadioGroup`、`Select`、`Slider` 和 `Switch` 在另一窗口的文档中渲染时无法随表单重置的问题。
+- 修复非受控的 `Checkbox`、`RadioGroup`、`Select`、`Slider` 和 `Switch` 在表单重置时恢复到过期默认值的问题。
+- 修复 `RadioGroup`、`Select`、`Slider` 和 `Switch` 重置后表单值与组件状态不一致的问题。
+- 修复在另一窗口或 iframe 中渲染的组件处理文档和窗口事件、焦点守卫、活动元素查找与计算样式时的问题。
+- 修复在 Shadow Root 内渲染组件时的键盘导航、外部交互、嵌套 Shadow Root 中的 `aria-hidden` 处理，以及与 `Dialog.Content` 同级渲染的 `Dialog.Overlay` 的滚动问题。
+- 修复在开放的 Shadow Root 内基于 `RovingFocusGroup` 的组件用方向键导航时焦点移到错误选项的问题，涉及 `RadioGroup`、`Tabs`、`ToggleGroup`、`Toolbar`、`DropdownMenu`、`ContextMenu`、`Menubar` 和 `OneTimePasswordField`。
+- 修复使用 `RovingFocusGroup` 的组件在窗口失焦并重新获得焦点后，误将焦点移到某个选项的问题。
+- 优化向集合添加和移除项目时的性能。
+- 优化通过渲染函数使用 `Presence` 的组件，附加 DOM 节点时避免额外的同步渲染。
+
+## 2026 年 12 月 17 日
+
+### 折叠面板 Collapsible
+
+- 修复测得的内容尺寸为 `0` 时，`--radix-collapsible-content-height` 和 `--radix-collapsible-content-width` 未定义的问题。
+
+### 可关闭层 Dismissable Layer
+
+- 修复焦点本来就位于外部元素上时，切回浏览器标签页或窗口触发 `onFocusOutside`，导致 `DismissableLayer` 意外关闭的问题。
+
+### 弹出框 Popover
+
+- 修复 `Popover.Anchor` 在 `Popover.Trigger` 之前渲染时，`Popover.Content` 未以它为定位基准的问题。
+
+### 其他改动
+
+- 修复模态元素及其内部嵌套的 Portal 层在同一次更新中打开时的回归。
+- 修复稍后向外部容器打开的嵌套模态层被移出无障碍树的问题。
+- 修复 `aria-hidden` 工具在 `<form>` 中遇到 `name` 或 `id` 与 DOM 内置属性同名的控件时抛出异常、卡住或隐藏了错误元素的问题。
+- 修复 `Presence` 的子元素换成未设置引用的元素时，原有引用未清除的问题。
+
+## 2026 年 12 月 16 日
+
+### 无障碍图标 Accessible Icon
+
+- 修复 `AccessibleIcon` 的子元素为惰性引用（例如异步服务器组件渲染的图标）时抛出异常的问题。
+
+### 导航菜单 Navigation Menu
+
+- 优化 `NavigationMenu` 的性能，打开和关闭菜单项时减少不必要的重新渲染。
+
+### 密码显示切换字段 Password Toggle Field
+
+- 修复 `PasswordToggleField.Toggle` 渲染时与输入元素使用相同 `id` 的问题。
+
+### 弹出框 Popover
+
+- 修复非模态 `Popover` 挂载焦点守卫的问题。这可能将焦点移到不可见且没有语义的元素上。
+
+### 定位层 Popper
+
+- 为下列基于 Popper 的内容组件新增 `collisionStrategy` 属性。发生碰撞时，设置为 `"shift"` 可将内容留在首选一侧并移入可见区域。默认的 `"flip"` 行为会将内容翻转到另一侧。
+  - `Popover.Content`
+  - `Tooltip.Content`
+  - `HoverCard.Content`
+  - `DropdownMenu.Content` 和 `DropdownMenu.SubContent`
+  - `ContextMenu.Content` 和 `ContextMenu.SubContent`
+  - `Menubar.Content` 和 `Menubar.SubContent`
+  - `Select.Content`（设置 `position="popper"` 时）
+- 优化关闭状态的 Popper 组件的挂载性能。
+- 修复使用 `<Activity>` 隐藏并重新显示组件后，`virtualRef` 锚点丢失的问题。
+
+### 传送门 Portal
+
+- 新增 `Portal.Provider`，可通过上下文设置默认 Portal 容器。
+- 修复 `Portal` 在 React 18 及更新版本中挂载后立刻重渲染的问题。水合时仍保留此行为。
+- 修复为 `Portal` 传入水合时已经存在的 `container` 会导致水合错误的问题。
+
+### 单选组 Radio Group
+
+- 无论 `orientation` 为何值，`RadioGroup` 都支持所有方向键，与原生单选组和 WAI-ARIA 单选组模式一致。
+
+### 选择器 Select
+
+- 修复打开的 `Select` 被禁用后，`Select` 中的选项仍可选择的问题。
+
+### 滑轨 Slider
+
+- 为 `Slider.Root` 新增 `thumbAlignment` 属性。
+  - `"edge-proportional"`：滑块在滑轨两端停止，始终留在滑轨范围内。值与指针在滑轨上的位置成比例，因此拖动时滑块移动的距离略小于指针。这是默认值，与原有行为一致。
+  - `"edge"`：与 `"edge-proportional"` 一样，滑块会在滑轨两端停止。拖动时，滑块被按住的位置会继续跟随指针。
+  - `"center"`：达到最小值或最大值时，滑块中心对齐滑轨端点，因此滑块会伸出滑轨。
+- 为 `Slider.Range` 新增 `origin` 属性。只有一个滑块时，范围从 `origin` 填充到滑块位置，取代默认的 `min`。这适用于以 `0` 等值为中心的滑轨。
+- 修复具有多个滑块时，按 `Home` 或 `End` 移动的是第一个或最后一个滑块，实际应移动当前获得焦点的滑块的问题。
+- 修复被移动的滑块达到另一滑块的值时焦点跳到另一滑块的问题。
+- 修复 `min` 的小数位数多于 `step` 时，四舍五入后的值偏离步进刻度的问题。
+- 修复键盘操作时 `onValueCommit` 先于 `onValueChange` 调用的问题。现在每次按键先调用 `onValueChange` 再调用 `onValueCommit`，与指针操作一致。
+- 修复使用小数步长时 `minStepsBetweenThumbs` 产生浮点误差或阻止有效步进的问题。
+- 修复表单重置后焦点移到 `Slider` 滑块的问题。
+- 修复开启 `preserveThumbOrder` 时，按下滑轨无法移动重叠滑块的问题。
+- 修复按下 `Slider.Thumb` 内部元素时，滑块像点了滑轨一样移动的问题。
+- 修复部分浏览器中 `Slider` 的触摸拖动在第一次移动后就停止的问题。`Slider.Root` 现在默认为未禁用的滑轨设置 `touch-action: none`。
+- 修复非受控滑轨键盘操作在渲染期间调用 `onValueCommit` 的问题。此前会触发 React 警告，在严格模式下还可能调用两次。
+- 修复触摸被取消、滑块拖动结束后 `onValueCommit` 未被调用的问题。
+
+### 工具提示 Tooltip
+
+- 修复关闭的 `Tooltip` 在触发器挂载时重新渲染的问题。
+
+### 其他改动
+
+- 修复 `Presence` 在未显示时挂载后随即重渲染的问题。
+- 修复 `useId` 在 React 18 及更新版本中挂载后安排一次多余更新的问题。
+
+## 2026 年 12 月 7 日
+
+### 提示 Toast
+
+- 修复不支持 `startTransition` 的 React 版本中提示无法渲染的问题。
+- 修复模态弹出框打开时 `Toast.Viewport` 对辅助技术隐藏的问题。
+
+### 其他改动
+
+- 将 `src` 目录纳入发布文件，改善源映射支持。
+
+## 2026 年 12 月 6 日
+
+- 优化 `Checkbox`、`RadioGroup` 和 `Switch` 在表单外的挂载性能。客户端渲染时不再先挂载又立刻移除隐藏的表单输入。
+- 修复焦点在两个元素之间移动时，若作用域内有一个元素被移除，限制焦点的 `FocusScope` 会错误地将焦点移到容器的问题。
+
+## 2026 年 12 月 4 日
+
+### 上下文菜单 Context Menu
+
+- 修复一次触摸长按会打开嵌套上下文菜单的多个触发器的问题。现在只有最内层的触发器会启动长按计时器。
+
+### 对话框 Dialog
+
+- 修复 iOS Safari 上点击 `Dialog.Overlay` 经常无法关闭模态对话框的问题。
+- 修复 `Dialog.Title`、`Dialog.Description` 和 `Dialog.Content` 设置 `id` 属性后 ARIA 属性引用失效的问题。
+
+### 可关闭层 Dismissable Layer
+
+- 修复带有 `disableOutsidePointerEvents` 的层在显示的第一帧可能无法点击的回归。用户通常察觉不到，但测试可能因此只能使用超时绕过。
+- 将程序触发的点击所产生的外部交互延迟到 React 提交完当前的被动副作用后再分发。
+
+### 单选组 Radio Group
+
+- 为根分组元素添加 `aria-disabled`。
+
+### 滚动区域 Scroll Area
+
+- 为 `presentation` 显式添加 `ScrollArea.Content` 角色，避免浏览器根据其显示样式推断为 `table`。
+
+### 选择器 Select
+
+- 修复在 `ScrollArea` 内组合 `Select` 时，由于内联 `overflow` 样式冲突而产生的 React 警告。
+
+### 滑轨 Slider
+
+- 从未禁用的滑轨元素移除 `aria-disabled` 属性。
+
+### 其他改动
+
+- 修复已关闭的 `DropdownMenu`、`ContextMenu` 或 `Menubar` 在退出动画期间，指针移到其上时仍移动焦点的问题。
+- 修复 React 19 中因碰撞而翻转位置的子菜单在收到指针点击前就关闭的问题。
+- 优化对模态组件以外内容的隐藏。未渲染的元素不再被标记，`<script>` 元素也不再妨碍隐藏祖先元素。
+- 修复使用 `"moduleResolution": "node"` 时子路径导入的类型解析问题。
+- 修复正在进行[输入法组合输入](https://developer.mozilla.org/en-US/docs/Glossary/Input_method_editor)时仍处理 `Escape` 和 `Tab` 键的问题。
+
+## 2026 年 10 月 12 日
+
+### 上下文菜单 Context Menu
+
+- `ContextMenu.Content` 现在允许覆盖 `side`、`sideOffset` 和 `align` 属性。
+
+### 导航菜单 Navigation Menu
+
+- 为使用 `NavigationMenu.Viewport` 时渲染的内容元素添加 `data-state` 属性，使行为一致。
+
+### 弹出框 Popover
+
+- 修复弹出框关闭时 `aria-controls` 仍设置在 `Popover.Trigger` 上的问题。
+
+### 选择器 Select
+
+- 修复所有选项均禁用时的内容对齐问题。
+- 修复在 `<form>` 内通过程序更新 `Select` 的值时，隐藏的冒泡 select 会分发 `click` 事件并触发祖先元素的 `onClick` 处理函数的问题。
+
+### 滑轨 Slider
+
+- 修复在 `<form>` 内通过程序更新 `Slider` 的值时，会分发 `input` 事件并触发祖先元素的 `onInput` 处理函数的问题。
+
+### 插槽 Slot
+
+- 修复 `Slot` 中用 `asChild` 传入的子元素是惰性引用、且解析结果仍是惰性引用时抛出异常的问题。
+
+### 提示 Toast
+
+- 修复 `Toast.Viewport` 导致仍在水合的 Suspense 边界转为客户端渲染的问题。
+
+### 工具提示 Tooltip
+
+- 修复从模态弹出框中的可聚焦工具提示触发器按 Tab 时，焦点移到弹出框根元素而非下一个元素的问题。
+
+### 其他改动
+
+- 所有可选类型都允许显式设置 `undefined`，以兼容 TypeScript 的 `exactOptionalPropertyTypes` 标志。
+- 修复一个类型回归。此前声明为方法的回调属性会拒绝参数类型比该属性更窄的处理函数。
+- 修复嵌套在表单中的控件在一些情况下将用户操作视为程序改动，导致冒泡事件处理函数未被调用的问题。
+- 修复 `useCallbackRef` 的时序问题。
+- 修复测试环境清理后 `FocusScope` 抛出 `TypeError` 的问题。
+- 修复 SWC 压缩后的代码因错误的 Tree Shaking 产生的问题。
+- 对不稳定的集合 API 做了几项小幅破坏性变更。该包是未记录在文档中的内部工具，其不稳定 API 可能在主版本不变时调整。
+  - 将 `unstable_CollectionProps` 重命名为 `unstable_CollectionSlotProps`，将 `unstable_CollectionItemMap` 重命名为 `unstable_CollectionDict`。
+  - `unstable_createCollection` 返回的函数新增 `useGetCollection`。
+  - 修复 `unstable_createCollection` 返回的集合上下文 Provider 的显示名称。
+  - 修复 React 在 DOM 中移动项目且未重新挂载时，集合仍保留旧顺序的问题。
+
+## 2026 年 10 月 5 日
+
+### 对话框 Dialog
+
+- 修复模态层内嵌套的 Portal 层无法使用的问题。此前在模态 Dialog 中渲染非模态弹出框时，模态层的 `FocusScope` 会夺回焦点，而 `RemoveScroll` 只允许在模态内容内滚动，影响了部分交互。
+
+### 导航菜单 Navigation Menu
+
+- 为 `NavigationMenu.Sub` 新增 `disableToggle` 属性。
+  - `true`：点击已打开的子菜单项的触发器时保持打开。这是默认值，与原有行为一致。
+  - `false`：每次点击子菜单项的触发器都会切换开关状态。
+- 为 `NavigationMenu.Root` 和 `NavigationMenu.Sub` 新增 `activationMode` 属性。
+  - `"automatic"`：悬停或聚焦触发器会打开菜单项，移开后短暂延迟再关闭。这是默认值，与原有行为一致。
+  - `"manual"`：指针移入和聚焦都不会打开菜单项，点击触发器才会打开。
+  - `NavigationMenu.Sub` 若未设置 `activationMode`，会继承父级 `NavigationMenu.Root` 的值。在根级设置 `"manual"` 后也会应用到子菜单，除非子菜单重新设置为 `"automatic"`。
+- 修复菜单打开前聚焦外部元素时，子菜单的 `defaultValue` 被重置的问题。
+- 修复 `NavigationMenu.Viewport` 丢弃原有子元素并以活动内容替换的问题。活动内容现在和使用者已有的子元素一起渲染到其元素中。
+
+### 弹出框 Popover
+
+- 新增 `Popover.Title` 和 `Popover.Description` 部件，为弹出框内容提供无障碍名称和说明。
+
+### 滚动区域 Scroll Area
+
+新增 `ScrollArea.Content` 部件，允许使用者自行管理 `ScrollArea.Viewport` 隐式渲染的包裹元素。将 `disableImplicitContentElement` 传给视口，并将 `ScrollArea.Content` 渲染为它的子元素。
+
+```tsx
+<ScrollArea.Root>
+	<ScrollArea.Viewport disableImplicitContentElement>
+		<ScrollArea.Content>{children}</ScrollArea.Content>
+	</ScrollArea.Viewport>
+	<ScrollArea.Scrollbar>
+		<ScrollArea.Thumb />
+	</ScrollArea.Scrollbar>
+</ScrollArea.Root>
+```
+
+下一个主版本中，视口将不再隐式渲染这个元素。建议现在迁移到这个 API，后续升级会更顺畅。
+
+同时修复 `ScrollArea.Viewport` 上的 `asChild` 把属性合并到隐式内容元素，未合并到使用者提供的元素的问题。
+
+### 滑轨 Slider
+
+- 为 `Slider` 新增 `preserveThumbOrder` 属性，防止滑块互相越过。启用后，每个滑块都受到相邻滑块值的限制，拖过相邻位置也不会交换顺序。
+
+### 其他改动
+
+- 支持多个 `aria-describedby` 属性。组件和子元素中的 ID 字符串现在会合并、规范化并去重。
+- 修复禁用的 `Select.Item` 仍会触发内部事件处理函数的问题。
+- 修复暂停中的 `Toast` 在计时暂停期间更新 `duration` 后无法自动关闭的问题。
+- 修复 `Tabs.Content` 内具有焦点的元素在切换标签页之前未触发失焦事件的问题。`Tabs.Trigger` 现在会在标签页切换状态前移动焦点。
+- 修复与 React 服务器组件的兼容性问题。
+
+## 2026 年 7 月 24 日
+
+- 撤回导致 React 服务器组件不兼容的破坏性变更。
+
+## 2026 年 7 月 22 日
+
+- 通过 CI 重新发布了所有包，并附上来源证明。上一版本在 CI 之外手动发布，缺少来源证明。本次发布没有代码改动。
+
 ## 2026年7月20日
 
 ### Dialog
@@ -33,6 +423,7 @@ metaDescription: Radix Primitives 发布及其变更日志。
 - 修复了带有条件导出的仅开发环境检查，使开发环境警告能够从生产构建中移除。<PRLink id={4039} />
 - 添加了每个 primitive 的子路径入口点，因此可以直接导入每个 primitive，例如：`import { Accordion } from "radix-ui/accordion"` 或 `import * as Accordion from "radix-ui/accordion"`。这与根 `radix-ui` 入口点提供的命名空间导出保持一致。<PRLink id={4020} />
 - 修复了以下问题：在 `<form>` 内以编程方式更新 `Checkbox`、`Switch` 或 `RadioGroup` 的值（例如“全选”控件）时，隐藏的冒泡输入框会分派一个 `click` 事件，并传播到祖先的 `onClick` 处理程序。<PRLink id={4028} />
+- 修复通过 `radix-ui` 根入口导入基础组件时，所有基础组件的类型都被擦除为 `any` 的回归。
 
 ## 2026 年 7 月 6 日
 
@@ -56,6 +447,49 @@ metaDescription: Radix Primitives 发布及其变更日志。
 - 在卸载 `Toast` 组件时清除了关闭计时器，以防止内存泄漏和测试环境中的错误。<PRLink id={3794} />
 - 修复了由不稳定的组合 ref 回调引用导致的 React 19 无限重新渲染循环。<PRLink id={3967} /> <PRLink id={3968} />
 - 移除了从生成的声明文件中对全局 `React.CSSProperties` 的扩展。<PRLink id={3983} />
+
+## 2026 年 6 月 15 日
+
+### 头像 Avatar
+
+- 修复 Avatar 加载状态的多个边缘情况。
+  - 修复图片组件卸载后不能再次显示头像后备内容的问题。
+  - `Avatar.Root` 下始终只支持渲染一个 `Avatar.Image`，同时渲染多个会导致不可预期的行为。现在开发环境会发出警告。
+  - 零尺寸图像之前一直处于 `loading` 状态，加载后也不会调用 `onLoadingStatusChange`。零尺寸图像现在加载时会进入 `error` 状态。
+
+### 密码显示切换字段 Password Toggle Field
+
+- 将拼写有误的 `onVisiblityChange` 属性重命名为 `onVisibilityChange`。
+- 修复属性类型定义，为所有组件部件包含 `asChild`。
+
+### 滚动区域 Scroll Area
+
+- 视口样式标签保持稳定，除非 nonce 发生变化。
+
+### 选择器 Select
+
+- 允许使用值为空字符串的 `Select.Item` 作为“清空”选项。选择后恢复占位符，与可选原生 `<select>` 的行为一致。此前使用空字符串值会抛出错误。
+- 修复键入搜索可能使焦点移到已不存在的元素的问题。
+
+### 插槽 Slot
+
+- `SlotProps` 和 `createSlot` 现在接受泛型参数，用于指定插槽渲染的元素及其属性类型。
+
+```tsx
+const Slot = createSlot<HTMLButtonElement, MyCustomButtonProps>("Slot");
+```
+
+### 切换按钮组 Toggle Group
+
+- 单选和多选切换组分别使用 `radiogroup` 和 `toolbar` 角色。
+
+### 其他改动
+
+- 修复使用自定义 Portal 时子菜单错位的回归。
+- 移除了未渲染标题或说明时对话框触发的仅限开发环境警告。
+- 修复窗口失去焦点后菜单和子菜单仍保持打开的问题。
+- 修复 Dismissable Layer 的行为。被扩展程序界面遮罩拦截的外部交互不再关闭对话框或弹出框。
+- 修复同时使用多个包时出现的 `Duplicate index signature` 错误。
 
 ## 2026 年 6 月 6 日
 
